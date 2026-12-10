@@ -29,6 +29,15 @@ const save = (key, value) => {
 const settings = load(SETTINGS_KEY, { theme: null, sound: true });
 const progress = load(STORE_KEY, {}); // { "2026-12-09": { morning: {...}, evening: {...} } }
 
+// Small bridge used by sync.js (sign-in and sync)
+window.DhikrApp = {
+  progress,
+  saveProgress: () => save(STORE_KEY, progress),
+  refresh: () => { if ($("screen-counter").hidden) route(); },
+  onChange: null,
+};
+const DhikrApp = window.DhikrApp;
+
 // The date key for "today", shifted so the day starts at 4 AM.
 function dayKey(date = new Date()) {
   const d = new Date(date.getTime() - DAY_START_HOUR * 3600 * 1000);
@@ -125,9 +134,11 @@ function openSession(p) {
 
 function persist() {
   const key = dayKey();
+  state.updatedAt = new Date().toISOString();
   progress[key] = progress[key] || {};
   progress[key][period] = state;
   save(STORE_KEY, progress);
+  DhikrApp.onChange?.(key, period); // sync.js sends it to the account, if signed in
 }
 
 function lengthClass(t) {

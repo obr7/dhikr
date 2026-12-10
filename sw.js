@@ -1,8 +1,8 @@
 // Service worker: caches the app so it opens and counts without internet.
 // Change VERSION whenever a file changes, so phones download the new copy.
-const VERSION = "dhikr-v2";
+const VERSION = "dhikr-v3";
 const FILES = [
-  "./", "index.html", "style.css", "app.js", "manifest.json", "data/adhkar.json",
+  "./", "index.html", "style.css", "app.js", "sync.js", "config.js", "vendor/supabase.js", "manifest.json", "data/adhkar.json",
   "fonts/Amiri-Regular.woff2", "fonts/Tajawal-Regular.woff2", "fonts/Tajawal-Bold.woff2",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
 ];
@@ -21,7 +21,8 @@ self.addEventListener("activate", (e) => {
 
 // Cache first, then network (and keep a copy of anything new).
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
+  // Only cache this site's own files; Supabase requests always go to the network.
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     caches.match(e.request).then((hit) =>
       hit || fetch(e.request).then((res) => {

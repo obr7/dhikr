@@ -114,21 +114,48 @@
           <span><i class="dot dot-evening"></i>المساء</span>
           <span><i class="dot dot-morning faded"></i>بدأت وما كمّلت</span>
         </div>
-        <p class="cal-note" id="cal-note">الجدول محفوظ على هذا الجهاز. بعد تسجيل الدخول بيتزامن بين أجهزتك.</p>
+        <p class="cal-note" id="cal-note">الجدول محفوظ على هذا الجهاز. سجّل دخول عشان يتزامن بين أجهزتك.</p>
       </div>
     </section>
   </main>
 
-  <!-- Account sheet (sign-in comes in the next version) -->
+  <!-- Account sheet: sign in with a 6-digit code sent by email -->
   <div class="sheet" id="sheet-account" hidden>
     <div class="sheet-card">
       <h3>الحساب</h3>
-      <p>تسجيل الدخول بكود يوصلك على الإيميل، والمزامنة بين التلفون والكمبيوتر، جايين بالنسخة الجاية.</p>
-      <p>هسا كل تقدمك محفوظ على هذا الجهاز.</p>
-      <button class="primary-btn" id="sheet-close">تمام</button>
+
+      <div id="account-off" hidden>
+        <p>تسجيل الدخول والمزامنة مش مفعّلين على هذه النسخة.</p>
+        <p>كل تقدمك محفوظ على هذا الجهاز.</p>
+      </div>
+
+      <div id="account-email" hidden>
+        <p>سجّل دخول عشان يتزامن تقدمك وجدولك بين التلفون والكمبيوتر. بيوصلك كود من ٦ أرقام على الإيميل.</p>
+        <input class="field" id="input-email" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل" dir="ltr">
+        <button class="primary-btn" id="btn-send-code">ابعث الكود</button>
+      </div>
+
+      <div id="account-code" hidden>
+        <p>بعتنا كود على <b id="code-to" dir="ltr"></b>. اكتبه هون:</p>
+        <input class="field code" id="input-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" dir="ltr">
+        <button class="primary-btn" id="btn-verify">دخول</button>
+        <button class="link-btn" id="btn-change-email">غيّر الإيميل</button>
+      </div>
+
+      <div id="account-in" hidden>
+        <p>مسجّل باسم <b id="signed-email" dir="ltr"></b></p>
+        <p class="sync-status" id="sync-status">بزامن…</p>
+        <button class="ghost-btn" id="btn-signout">تسجيل خروج</button>
+      </div>
+
+      <p class="account-error" id="account-error"></p>
+      <button class="link-btn" id="sheet-close">إغلاق</button>
     </div>
   </div>
 
+  <script src="config.js"></script>
+  <script src="vendor/supabase.js"></script>
   <script src="app.js"></script>
+  <script src="sync.js"></script>
 </body>
 </html>
