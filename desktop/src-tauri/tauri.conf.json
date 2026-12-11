@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "ذِكر",
+  "productName": "Dhikr",
   "mainBinaryName": "dhikr",
   "version": "1.0.0",
   "identifier": "io.github.obr7.dhikr",
@@ -29,11 +29,25 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png", "icons/icon.ico"],
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
     "shortDescription": "أذكار الصباح والمساء",
     "windows": {
-      "nsis": { "languages": ["Arabic", "English"], "installMode": "currentUser" }
+      "nsis": {
+        "languages": [
+          "Arabic",
+          "English"
+        ],
+        "installMode": "currentUser"
+      }
     }
   }
 }
