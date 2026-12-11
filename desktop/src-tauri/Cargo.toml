@@ -1,0 +1,25 @@
+[package]
+name = "dhikr"
+version = "1.0.0"
+description = "ذِكر: morning and evening adhkar"
+authors = ["obr7"]
+edition = "2021"
+
+[lib]
+name = "dhikr_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-window-state = "2"
+tauri-plugin-single-instance = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

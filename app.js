@@ -352,14 +352,42 @@ function bind() {
   addEventListener("hashchange", route);
 }
 
+// ---------- Desktop app (Tauri) only ----------
+function bindDesktop() {
+  const T = window.__TAURI__;
+  if (!T) return;
+  const win = T.window.getCurrentWindow();
+  const invoke = T.core.invoke;
+
+  // Pin: keep the window above all other windows
+  const pin = $("btn-pin");
+  pin.hidden = false;
+  const setPin = (on) => { pin.classList.toggle("on", on); settings.pinned = on; save(SETTINGS_KEY, settings); };
+  win.setAlwaysOnTop(!!settings.pinned).then(() => setPin(!!settings.pinned)).catch(() => {});
+  pin.addEventListener("click", async () => {
+    const on = !(await win.isAlwaysOnTop());
+    await win.setAlwaysOnTop(on);
+    setPin(on);
+  });
+
+  // Start with Windows
+  $("desktop-settings").hidden = false;
+  const box = $("toggle-autostart");
+  invoke("plugin:autostart|is_enabled").then((on) => (box.checked = on)).catch(() => {});
+  box.addEventListener("change", () =>
+    invoke(box.checked ? "plugin:autostart|enable" : "plugin:autostart|disable").catch(() => (box.checked = !box.checked))
+  );
+}
+
 // ---------- Start ----------
 async function start() {
   applyTheme();
   applySound();
   ADHKAR = window.ADHKAR_DATA || (await fetch("data/adhkar.json").then((r) => r.json()));
   bind();
+  bindDesktop();
   route();
-  if ("serviceWorker" in navigator && location.protocol === "https:" && !window.ADHKAR_DATA) {
+  if ("serviceWorker" in navigator && location.protocol === "https:" && !window.ADHKAR_DATA && !window.__TAURI__) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 }

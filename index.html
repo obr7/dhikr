@@ -26,6 +26,9 @@
       <span class="brand" id="brand">ذِكر</span>
     </div>
     <div class="topbar-end">
+      <button class="icon-btn" id="btn-pin" aria-label="فوق كل النوافذ" hidden>
+        <svg viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3H7l3-3-1-5zM12 12v8"/></svg>
+      </button>
       <button class="icon-btn" id="btn-calendar" aria-label="الجدول">
         <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
       </button>
@@ -146,6 +149,10 @@
         <p>مسجّل باسم <b id="signed-email" dir="ltr"></b></p>
         <p class="sync-status" id="sync-status">بزامن…</p>
         <button class="ghost-btn" id="btn-signout">تسجيل خروج</button>
+      </div>
+
+      <div id="desktop-settings" hidden>
+        <label class="switch-row"><span>يشتغل مع تشغيل الويندوز</span><input type="checkbox" id="toggle-autostart"></label>
       </div>
 
       <p class="account-error" id="account-error"></p>

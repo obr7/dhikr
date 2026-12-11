@@ -220,3 +220,11 @@ button:disabled { opacity: .6; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ===== Desktop app only (Tauri) ===== */
+#btn-pin.on { color: var(--accent); background: var(--accent-soft); }
+.switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; color: var(--text);
+}
+.switch-row input { width: 20px; height: 20px; accent-color: var(--accent); }
