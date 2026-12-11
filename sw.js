@@ -1,6 +1,6 @@
 // Service worker: caches the app so it opens and counts without internet.
 // Change VERSION whenever a file changes, so phones download the new copy.
-const VERSION = "dhikr-v4";
+const VERSION = "dhikr-v5";
 const FILES = [
   "./", "index.html", "style.css", "app.js", "sync.js", "config.js", "vendor/supabase.js", "manifest.json", "data/adhkar.json",
   "fonts/Amiri-Regular.woff2", "fonts/Tajawal-Regular.woff2", "fonts/Tajawal-Bold.woff2",

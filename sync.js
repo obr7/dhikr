@@ -17,6 +17,7 @@
   let user = null;
   let email = "";
   let timer = null;
+  const OTP_LENGTH = cfg.otpLength || 6;
 
   // ---------- Dirty list: sessions changed locally and not sent yet ----------
   const loadDirty = () => { try { return new Set(JSON.parse(localStorage.getItem(DIRTY_KEY)) || []); } catch { return new Set(); } };
@@ -114,13 +115,15 @@
     $("btn-send-code").disabled = false;
     if (e) return error(e.status === 429 ? "استنى دقيقة وجرب مرة ثانية." : "ما قدرت أبعث الكود. جرب بعد شوي.");
     $("code-to").textContent = email;
+    $("input-code").maxLength = OTP_LENGTH;
+    $("input-code").placeholder = "•".repeat(OTP_LENGTH);
     showStep("code");
     $("input-code").focus();
   }
 
   async function verifyCode() {
     const token = $("input-code").value.replace(/\D/g, "");
-    if (token.length < 6) return error("الكود ٦ أرقام.");
+    if (token.length < OTP_LENGTH) return error(`الكود ${OTP_LENGTH} أرقام.`);
     $("btn-verify").disabled = true;
     const { error: e } = await db.auth.verifyOtp({ email, token, type: "email" });
     $("btn-verify").disabled = false;
@@ -151,7 +154,7 @@
   $("btn-send-code").addEventListener("click", sendCode);
   $("input-email").addEventListener("keydown", (e) => e.key === "Enter" && sendCode());
   $("btn-verify").addEventListener("click", verifyCode);
-  $("input-code").addEventListener("input", (e) => e.target.value.replace(/\D/g, "").length === 6 && verifyCode());
+  $("input-code").addEventListener("input", (e) => e.target.value.replace(/\D/g, "").length === OTP_LENGTH && verifyCode());
   $("btn-change-email").addEventListener("click", () => showStep("email"));
   $("btn-signout").addEventListener("click", signOut);
   addEventListener("online", flush);
