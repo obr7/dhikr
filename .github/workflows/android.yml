@@ -30,7 +30,9 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
+      # The Android SDK and NDK are already installed on GitHub's Ubuntu machines
+      # (ANDROID_HOME and ANDROID_NDK_LATEST_HOME).
+      - run: echo "SDK $ANDROID_HOME, NDK $ANDROID_NDK_LATEST_HOME" && ls "$ANDROID_NDK_LATEST_HOME" | head -3
 
       - uses: dtolnay/rust-toolchain@stable
         with:
