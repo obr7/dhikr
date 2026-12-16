@@ -1,23 +1,15 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "What the ذِكر window may do",
+  "description": "What the ذِكر window may do (PC and Android)",
   "windows": [
     "main"
   ],
   "permissions": [
     "core:default",
-    "core:window:allow-set-always-on-top",
-    "core:window:allow-is-always-on-top",
-    "autostart:allow-enable",
-    "autostart:allow-disable",
-    "autostart:allow-is-enabled",
-    "window-state:default",
-    "core:window:allow-set-size",
     "core:window:allow-inner-size",
     "core:window:allow-scale-factor",
     "core:app:allow-version",
-    "updater:default",
     "process:allow-restart"
   ]
 }

@@ -47,9 +47,10 @@ const DhikrApp = window.DhikrApp;
 
 // ---------- Where we run: desktop app (Tauri), PC browser, or phone ----------
 const T = window.__TAURI__;
-const IS_TAURI = !!T;
+const IS_TAURI = !!T;                                                   // Windows app or Android app
+const IS_DESKTOP = IS_TAURI && !/Android|iPhone|iPad/i.test(navigator.userAgent); // Windows app only
 const wideScreen = matchMedia("(min-width: 700px) and (hover: hover) and (pointer: fine)");
-const canCompact = () => IS_TAURI || wideScreen.matches;
+const canCompact = () => IS_DESKTOP || wideScreen.matches;
 const isCompact = () => settings.mode === "compact" && canCompact();
 
 // The date key for "today", shifted so the day starts at 4 AM.
@@ -617,7 +618,7 @@ async function setMode(v) {
   settings.mode = v;
   saveSettings();
   applyMode();
-  if (IS_TAURI && before !== isCompact()) await resizeWindow(isCompact());
+  if (IS_DESKTOP && before !== isCompact()) await resizeWindow(isCompact());
 }
 
 // Desktop app: the compact mode is a small square window
@@ -742,7 +743,7 @@ function bind() {
 
 // ---------- Desktop app (Tauri) only ----------
 function bindDesktop() {
-  if (!IS_TAURI) return;
+  if (!IS_DESKTOP) return;
   document.body.classList.add("tauri");
   const win = T.window.getCurrentWindow();
   const invoke = T.core.invoke;

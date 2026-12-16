@@ -14,13 +14,16 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-process = "2"
+# Needed by tauri::generate_context! when tauri.conf.json has a "plugins" section (updater)
+serde_json = "1"
+
+# PC-only plugins (not built for Android)
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-autostart = "2"
 tauri-plugin-window-state = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2"
-tauri-plugin-process = "2"
-# Needed by tauri::generate_context! when tauri.conf.json has a "plugins" section (updater)
-serde_json = "1"
 
 [profile.release]
 codegen-units = 1

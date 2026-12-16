@@ -1,14 +1,17 @@
-// ذِكر desktop app: the website inside a small window, plus the PC-only parts
-// (tray icon, close-to-tray, start with Windows, remembered size and position).
+// ذِكر app: the website inside a native window.
+// On Windows (desktop) it adds the PC-only parts: tray icon, close-to-tray,
+// start with Windows, remembered size and position, and in-app updates.
+// On Android it is just the same interface as a phone app.
 
+#[cfg(desktop)]
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     AppHandle, Manager, WindowEvent,
 };
-use tauri_plugin_autostart::MacosLauncher;
 
 /// Show the main window, bring it to the front, and optionally open a page (#morning, #evening…).
+#[cfg(desktop)]
 fn show_window(app: &AppHandle, page: Option<&str>) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
@@ -20,6 +23,7 @@ fn show_window(app: &AppHandle, page: Option<&str>) {
     }
 }
 
+#[cfg(desktop)]
 fn toggle_window(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         if window.is_visible().unwrap_or(false) {
@@ -30,20 +34,23 @@ fn toggle_window(app: &AppHandle) {
     }
 }
 
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default().plugin(tauri_plugin_process::init());
+
+    #[cfg(desktop)]
+    let builder = builder
         // A second launch just shows the window that is already running.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             show_window(app, None);
         }))
         .plugin(tauri_plugin_window_state::Builder::default().build())
-        // In-app updates from the GitHub Release (signed), and restart after installing.
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_autostart::init(
-            MacosLauncher::LaunchAgent,
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec!["--hidden"]),
         ))
+        // In-app updates from the GitHub Release (signed).
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             // Started with Windows: stay in the tray until clicked.
             if std::env::args().any(|a| a == "--hidden") {
@@ -91,7 +98,9 @@ pub fn run() {
                 api.prevent_close();
                 let _ = window.hide();
             }
-        })
+        });
+
+    builder
         .run(tauri::generate_context!())
         .expect("error while running ذِكر");
 }
