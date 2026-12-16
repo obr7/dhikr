@@ -52,9 +52,15 @@ jobs:
 
       - id: ver
         shell: bash
-        run: echo "v=$(node -p "require('./src-tauri/tauri.conf.json').version")" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A Release is published only for a new version; pushes without a version bump just build.
+        run: |
+          v=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "desktop-v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
 
-      - if: github.ref == 'refs/heads/main'
+      - if: github.ref == 'refs/heads/main' && steps.ver.outputs.exists != 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: desktop-v${{ steps.ver.outputs.v }}

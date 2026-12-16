@@ -62,9 +62,13 @@ jobs:
         run: npx tauri android build --apk --target aarch64 armv7
 
       - id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A Release is published only for a new version; pushes without a version bump just build.
         run: |
           v=$(node -p "require('./src-tauri/tauri.conf.json').version")
           echo "v=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "android-v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
           apk=$(find src-tauri/gen/android/app/build/outputs/apk -name "*release*.apk" | head -1)
           echo "Found $apk"
           cp "$apk" "Dhikr_${v}.apk"
@@ -74,7 +78,7 @@ jobs:
           name: dhikr-android
           path: desktop/Dhikr_*.apk
 
-      - if: github.ref == 'refs/heads/main'
+      - if: github.ref == 'refs/heads/main' && steps.ver.outputs.exists != 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-v${{ steps.ver.outputs.v }}
