@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Dhikr",
   "mainBinaryName": "dhikr",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "identifier": "io.github.obr7.dhikr",
   "build": {
     "beforeBuildCommand": "npm run copy-web",
@@ -17,8 +17,8 @@
         "title": "ذِكر",
         "width": 400,
         "height": 640,
-        "minWidth": 320,
-        "minHeight": 420,
+        "minWidth": 300,
+        "minHeight": 300,
         "resizable": true,
         "center": true
       }
@@ -47,6 +47,18 @@
           "English"
         ],
         "installMode": "currentUser"
+      }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDA4OUMzMkQyMTY0QUUyMTQKUldRVTRrb1cwaktjQ09iRU9jQ1FwTDIzeFphWnhELzZsZzhVYmVyc1JJZ2svR1QvZ1ZlVzMrdC8K",
+      "endpoints": [
+        "https://github.com/obr7/dhikr/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

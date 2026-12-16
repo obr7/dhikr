@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ذِكر</title>
-  <meta name="claude:search" content="A minimal Arabic app for the morning and evening adhkar. You pick morning or evening, then tap anywhere on the screen to count each dhikr, with a progress ring, light animations and an optional click sound. It has dark and light modes, a done button, an end screen, and a monthly calendar with dots for the days read. Similar to a tasbih or dhikr counter.">
+  <meta name="claude:search" content="A minimal Arabic app for the morning and evening adhkar. You pick morning or evening, then tap anywhere on the screen to count each dhikr, or use a list view of equal boxes. Progress ring, previous and next arrows, separate counters for the three Quls, a choice of tap sounds (click, mechanical keyboard, misbaha), dark and light mode, a compact mode for the PC, an end screen, and a monthly calendar with dots for the days read. Similar to a tasbih or dhikr counter.">
   <meta name="description" content="أذكار الصباح والمساء بعدّاد بسيط">
   <meta name="theme-color" content="#16a34a">
   <link rel="manifest" href="manifest.json">
@@ -17,7 +17,9 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Top bar: back/title on the right, icons on the left -->
+<div class="app" id="app">
+  <!-- Top bar: back/title on the right, icons on the left.
+       .normal-only buttons hide in compact mode; .compact-only ones show only there. -->
   <header class="topbar">
     <div class="topbar-start">
       <button class="icon-btn" id="btn-back" aria-label="رجوع" hidden>
@@ -26,25 +28,41 @@
       <span class="brand" id="brand">ذِكر</span>
     </div>
     <div class="topbar-end">
+      <button class="icon-btn normal-only" id="btn-view" aria-label="طريقة العرض" hidden>
+        <svg class="ico-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".9"/><circle cx="4.5" cy="12" r=".9"/><circle cx="4.5" cy="18" r=".9"/></svg>
+        <svg class="ico-card" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+      </button>
+      <button class="icon-btn normal-only" id="btn-calendar" aria-label="الجدول">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+      </button>
+      <button class="icon-btn normal-only" id="btn-prefs" aria-label="المظهر والإعدادات">
+        <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      </button>
+      <button class="icon-btn normal-only" id="btn-account" aria-label="الحساب">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-mode" aria-label="الوضع المصغّر" hidden>
+        <svg class="ico-shrink" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6"/></svg>
+        <svg class="ico-grow" viewBox="0 0 24 24"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></svg>
+      </button>
+      <button class="icon-btn compact-only" id="btn-menu" aria-label="القائمة" aria-haspopup="true">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
       <button class="icon-btn" id="btn-pin" aria-label="فوق كل النوافذ" hidden>
         <svg viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3H7l3-3-1-5zM12 12v8"/></svg>
       </button>
-      <button class="icon-btn" id="btn-calendar" aria-label="الجدول">
-        <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-      </button>
-      <button class="icon-btn" id="btn-sound" aria-label="الصوت">
-        <svg class="sound-on" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16.5 9a4 4 0 010 6M19 6.5a7.5 7.5 0 010 11"/></svg>
-        <svg class="sound-off" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M17 10l4 4M21 10l-4 4"/></svg>
-      </button>
-      <button class="icon-btn" id="btn-theme" aria-label="الوضع الليلي">
-        <svg class="theme-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>
-        <svg class="theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
-      <button class="icon-btn" id="btn-account" aria-label="الحساب">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>
-      </button>
     </div>
   </header>
+
+  <!-- Compact-mode menu (opened by the ☰ button) -->
+  <div class="menu" id="menu" hidden>
+    <button data-act="view" id="menu-view"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".9"/><circle cx="4.5" cy="12" r=".9"/><circle cx="4.5" cy="18" r=".9"/></svg><span id="menu-view-label">عرض القائمة</span></button>
+    <button data-act="calendar"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>الجدول</span></button>
+    <button data-act="sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16.5 9a4 4 0 010 6"/></svg><span id="menu-sound-label">الصوت</span></button>
+    <button data-act="theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><span id="menu-theme-label">الوضع الليلي</span></button>
+    <button data-act="prefs"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>المظهر والإعدادات</span></button>
+    <button data-act="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg><span>الحساب</span></button>
+  </div>
 
   <main>
     <!-- Home: choose morning or evening -->
@@ -67,10 +85,14 @@
       </div>
     </section>
 
-    <!-- Counter: the whole area counts taps -->
+    <!-- Counter: one dhikr at a time; the whole area counts taps -->
     <section class="screen" id="screen-counter" hidden>
       <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
-      <div class="position" id="position"></div>
+      <div class="nav">
+        <button class="icon-btn nav-btn" id="btn-prev" aria-label="الذكر السابق"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <span class="position" id="position"></span>
+        <button class="icon-btn nav-btn" id="btn-next" aria-label="الذكر التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      </div>
       <div class="tap-area" id="tap-area">
         <div class="card" id="card">
           <p class="dhikr" id="dhikr-text"></p>
@@ -86,6 +108,12 @@
       <div class="bottom">
         <button class="done-btn" id="btn-done">تم ✓</button>
       </div>
+    </section>
+
+    <!-- List: all adhkar as equal boxes; tapping a box counts it -->
+    <section class="screen" id="screen-list" hidden>
+      <div class="progress"><div class="progress-fill" id="list-progress-fill"></div></div>
+      <div class="list" id="list"></div>
     </section>
 
     <!-- End of a session -->
@@ -121,8 +149,54 @@
       </div>
     </section>
   </main>
+</div>
 
-  <!-- Account sheet: sign in with a 6-digit code sent by email -->
+  <!-- Appearance and settings -->
+  <div class="sheet" id="sheet-prefs" hidden>
+    <div class="sheet-card">
+      <h3>المظهر والإعدادات</h3>
+
+      <div class="pref">
+        <span class="pref-label">الألوان</span>
+        <div class="seg" data-key="theme">
+          <button data-v="light">فاتح</button><button data-v="dark">داكن</button><button data-v="auto">تلقائي</button>
+        </div>
+      </div>
+
+      <div class="pref">
+        <span class="pref-label">صوت النقرة</span>
+        <div class="seg" data-key="soundType">
+          <button data-v="off">بدون</button><button data-v="click">نقرة</button><button data-v="keys">كيبورد</button><button data-v="beads">مسبحة</button>
+        </div>
+      </div>
+
+      <div class="pref">
+        <span class="pref-label">طريقة العرض</span>
+        <div class="seg" data-key="view">
+          <button data-v="card">ذكر ذكر</button><button data-v="list">قائمة</button>
+        </div>
+      </div>
+
+      <div class="pref" id="pref-mode" hidden>
+        <span class="pref-label">حجم الواجهة</span>
+        <div class="seg" data-key="mode">
+          <button data-v="normal">عادي</button><button data-v="compact">مصغّر</button>
+        </div>
+      </div>
+
+      <div id="prefs-desktop" hidden>
+        <label class="switch-row"><span>يشتغل مع تشغيل الويندوز</span><input type="checkbox" id="toggle-autostart"></label>
+        <div class="update-row">
+          <div class="update-text"><span>التحديثات</span><small id="update-status"></small></div>
+          <button class="ghost-btn small-btn" id="btn-update">فحص التحديثات</button>
+        </div>
+      </div>
+
+      <button class="link-btn" id="prefs-close">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- Account sheet: sign in with a code sent by email -->
   <div class="sheet" id="sheet-account" hidden>
     <div class="sheet-card">
       <h3>الحساب</h3>
@@ -149,10 +223,6 @@
         <p>مسجّل باسم <b id="signed-email" dir="ltr"></b></p>
         <p class="sync-status" id="sync-status">بزامن…</p>
         <button class="ghost-btn" id="btn-signout">تسجيل خروج</button>
-      </div>
-
-      <div id="desktop-settings" hidden>
-        <label class="switch-row"><span>يشتغل مع تشغيل الويندوز</span><input type="checkbox" id="toggle-autostart"></label>
       </div>
 
       <p class="account-error" id="account-error"></p>
