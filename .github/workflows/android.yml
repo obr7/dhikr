@@ -47,18 +47,18 @@ jobs:
       # Generate the Android project, its icons, then signing, name and vibration
       - name: Android project
         env:
-          NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
           ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          test -n "$ANDROID_KEYSTORE" || { echo "::error::Secret ANDROID_KEYSTORE is missing"; exit 1; }
           npx tauri android init --ci
           npx tauri icon ../icons/icon-512.png
           echo "$ANDROID_KEYSTORE" | base64 -d > src-tauri/gen/android/app/dhikr.jks
           node scripts/android-setup.mjs
 
       - name: Build APK
-        env:
-          NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
         run: npx tauri android build --apk --target aarch64 armv7
 
       - id: ver
