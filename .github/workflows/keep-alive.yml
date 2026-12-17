@@ -1,0 +1,21 @@
+# Keeps the Supabase project awake. Free projects are paused after 7 days
+# without activity; this makes one small database read every 2 days.
+# (The publishable key is the same public key the website uses in config.js.)
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "23 7 */2 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read one row from the sessions table
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://fvmlshujunblezkubftg.supabase.co/rest/v1/sessions?select=day&limit=1" \
+            -H "apikey: sb_publishable_9kxZRPnq7oILQspXju6d1Q_xDz25xIX")
+          echo "Supabase answered $code"
+          test "$code" = "200"
