@@ -825,7 +825,21 @@ async function start() {
   syncPrefs();
   route();
   if ("serviceWorker" in navigator && location.protocol === "https:" && !window.ADHKAR_DATA && !IS_TAURI) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    // When a new version of the site takes over, reload once so it shows at once
+    // (otherwise the old cached copy stays on screen until the app is opened again).
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+      .then((reg) => {
+        // Check for a new version whenever the app comes back to the screen.
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+      })
+      .catch(() => {});
   }
 }
 start();

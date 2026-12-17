@@ -1,6 +1,6 @@
 // Service worker: caches the app so it opens and counts without internet.
 // Change VERSION whenever a file changes, so phones download the new copy.
-const VERSION = "dhikr-v7";
+const VERSION = "dhikr-v8";
 const FILES = [
   "./", "index.html", "style.css", "app.js", "sync.js", "config.js", "vendor/supabase.js", "manifest.json", "data/adhkar.json",
   "fonts/Amiri-Regular.woff2", "fonts/Tajawal-Regular.woff2", "fonts/Tajawal-Bold.woff2",
@@ -8,7 +8,12 @@ const FILES = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: "reload" skips the browser's HTTP cache, so a new version never stores old files.
+  e.waitUntil(
+    caches.open(VERSION)
+      .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", (e) => {
