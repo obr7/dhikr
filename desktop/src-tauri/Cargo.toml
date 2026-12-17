@@ -1,6 +1,6 @@
 [package]
 name = "dhikr"
-version = "1.1.0"
+version = "1.1.1"
 description = "ذِكر: morning and evening adhkar"
 authors = ["obr7"]
 edition = "2021"
