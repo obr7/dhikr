@@ -12,10 +12,11 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Read one row from the sessions table
+      # The public key may not read the table, so Postgres answers "permission denied"
+      # (code 42501). That answer still comes from the database, which counts as activity.
+      - name: Ask the database for one row
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" \
-            "https://fvmlshujunblezkubftg.supabase.co/rest/v1/sessions?select=day&limit=1" \
+          body=$(curl -s "https://fvmlshujunblezkubftg.supabase.co/rest/v1/sessions?select=day&limit=1" \
             -H "apikey: sb_publishable_9kxZRPnq7oILQspXju6d1Q_xDz25xIX")
-          echo "Supabase answered $code"
-          test "$code" = "200"
+          echo "Supabase answered: $body"
+          case "$body" in \[*|*42501*) echo "Database reached" ;; *) exit 1 ;; esac
