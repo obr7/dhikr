@@ -30,7 +30,7 @@ const save = (key, value) => {
 };
 
 const settings = Object.assign(
-  { theme: null, sound: true, soundType: "click", view: "card", mode: "normal" },
+  { theme: null, sound: true, soundType: "click", view: "card", mode: "normal", fontSize: "m" },
   load(SETTINGS_KEY, {})
 );
 const saveSettings = () => save(SETTINGS_KEY, settings);
@@ -131,6 +131,11 @@ function applyTheme() {
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#0e1311" : "#f7f7f4";
   $("menu-theme-label").textContent = theme === "dark" ? "الوضع النهاري" : "الوضع الليلي";
+}
+// Adhkar text size: one scale used by the card and the list (style.css --fz)
+const FONT_SCALE = { s: 0.85, m: 1, l: 1.15, xl: 1.3 };
+function applyFontSize() {
+  document.documentElement.style.setProperty("--fz", FONT_SCALE[settings.fontSize] || 1);
 }
 function applySound() {
   document.body.classList.toggle("muted", !settings.sound);
@@ -572,6 +577,7 @@ function syncPrefs() {
   const value = {
     theme: settings.theme || "auto",
     soundType: settings.sound ? settings.soundType : "off",
+    fontSize: settings.fontSize,
     view: settings.view,
     mode: isCompact() ? "compact" : "normal",
   };
@@ -591,6 +597,10 @@ function setPref(key, v) {
     if (v !== "off") settings.soundType = v;
     applySound();
     click(); // let the user hear the choice
+  } else if (key === "fontSize") {
+    settings.fontSize = v;
+    applyFontSize();
+    if (visible("list")) requestAnimationFrame(markOverflow);
   } else if (key === "view") {
     settings.view = v;
     if (inSession()) showSession();
@@ -818,6 +828,7 @@ async function installUpdate() {
 async function start() {
   applyTheme();
   applySound();
+  applyFontSize();
   document.body.classList.toggle("compact", isCompact());
   ADHKAR = window.ADHKAR_DATA || (await fetch("data/adhkar.json").then((r) => r.json()));
   bind();
