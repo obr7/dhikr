@@ -1,0 +1,2 @@
+p=$1; [ -s v1/p$p.woff2 ] || curl -sf --retry 4 -o v1/p$p.woff2 https://raw.githubusercontent.com/quran/quran.com-frontend-next/production/public/fonts/quran/hafs/v1/woff2/p$p.woff2
+[ -s api/$p.json ] || curl -sf --retry 5 --retry-delay 2 -o api/$p.json "https://api.quran.com/api/v4/verses/by_page/$p?mushaf=2&words=true&word_fields=code_v1,line_number,page_number,text_uthmani&fields=text_uthmani&per_page=50"

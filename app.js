@@ -42,6 +42,13 @@ window.DhikrApp = {
   saveProgress: () => save(STORE_KEY, progress),
   refresh: () => { if (!inSession()) route(); },
   onChange: null,
+  // For quran.js and khatma.js
+  num, esc,
+  dayKey: (date) => dayKey(date),
+  show: (name, title) => show(name, title),
+  isCompact: () => isCompact(),
+  click: () => click(),
+  buzz: (ms) => buzz(ms),
 };
 const DhikrApp = window.DhikrApp;
 
@@ -217,20 +224,22 @@ function buzz(ms) {
 }
 
 // ---------- Screens and routing (#morning, #evening, #calendar, empty = home) ----------
-const screens = ["home", "counter", "list", "finish", "calendar"];
+const screens = ["home", "counter", "list", "finish", "calendar", "mushaf", "page", "khatma"];
+let backTo = "home"; // where the back button goes from this screen
 const visible = (name) => !$("screen-" + name).hidden;
 const inSession = () => visible("counter") || visible("list");
 
-function show(name) {
+function show(name, title) {
   screens.forEach((s) => ($("screen-" + s).hidden = s !== name));
   $("btn-back").hidden = name === "home";
   $("brand").textContent =
-    name === "counter" || name === "list" || name === "finish" ? PERIOD_NAME[period] : name === "calendar" ? "الجدول" : "ذِكر";
+    name === "counter" || name === "list" || name === "finish" ? PERIOD_NAME[period] : name === "calendar" ? "الجدول" : title || "ذِكر";
   const session = name === "counter" || name === "list";
   $("btn-view").hidden = !session;
   $("menu-view").hidden = !session;
   document.body.classList.toggle("view-list", settings.view === "list");
   $("menu-view-label").textContent = settings.view === "list" ? "عرض ذكر ذكر" : "عرض القائمة";
+  document.body.dataset.screen = name;
   closeMenu();
 }
 
@@ -238,7 +247,12 @@ function route() {
   const h = location.hash.replace(/^#\/?/, "");
   if (h === "morning" || h === "evening") openSession(h);
   else if (h === "calendar") openCalendar();
+  else if (h === "mushaf") Quran.openIndex();                          // free reading: index, search, bookmarks
+  else if (/^page\/\d+$/.test(h)) Quran.openPage(Number(h.slice(5)));   // free reading: one page
+  else if (h === "khatma") Khatma.open();                              // khatma home or setup
+  else if (h === "wird") Khatma.read();                                // reading today's pages
   else openHome();
+  backTo = h.startsWith("page/") ? "mushaf" : h === "wird" ? "khatma" : "home";
 }
 
 // ---------- Home ----------
@@ -254,6 +268,9 @@ function openHome() {
     else if (s.status === "finished") el.textContent = "تمّت اليوم ✓";
     else el.textContent = `وصلت للذكر ${num(s.index + 1)} من ${num(total)}`;
   }
+  $("state-khatma").textContent = Khatma.summary();
+  $("state-khatma").classList.toggle("done", Khatma.doneToday());
+  $("state-mushaf").textContent = Quran.summary();
   show("home");
 }
 
@@ -621,6 +638,7 @@ function applyMode() {
   syncPrefs();
   if (visible("counter")) { painted = ""; render(false); }
   if (visible("list")) requestAnimationFrame(markOverflow);
+  Quran.onLayout(); // the page size depends on the mode
 }
 
 async function setMode(v) {
@@ -672,7 +690,7 @@ const anySheetOpen = () => !$("sheet-prefs").hidden || !$("sheet-account").hidde
 // ---------- Events ----------
 function bind() {
   document.querySelectorAll(".choice").forEach((b) =>
-    b.addEventListener("click", () => (location.hash = b.dataset.period))
+    b.addEventListener("click", () => (location.hash = b.dataset.period || b.dataset.go))
   );
   $("tap-area").addEventListener("click", (e) => {
     const s = e.target.closest(".sura")?.dataset.s;
@@ -693,7 +711,7 @@ function bind() {
     listTap(Number(item.dataset.i), chip ? Number(chip.dataset.s) : undefined, item);
   });
 
-  $("btn-back").addEventListener("click", () => (location.hash = "home"));
+  $("btn-back").addEventListener("click", () => (location.hash = backTo));
   $("btn-calendar").addEventListener("click", () => (location.hash = "calendar"));
   $("btn-view").addEventListener("click", toggleView);
   $("btn-to-calendar").addEventListener("click", () => (location.hash = "calendar"));
@@ -831,6 +849,8 @@ async function start() {
   applyFontSize();
   document.body.classList.toggle("compact", isCompact());
   ADHKAR = window.ADHKAR_DATA || (await fetch("data/adhkar.json").then((r) => r.json()));
+  Quran.init();
+  Khatma.init();
   bind();
   bindDesktop();
   syncPrefs();
