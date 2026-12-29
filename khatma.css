@@ -1,0 +1,93 @@
+/* ===== Khatma (khatma.js) ===== */
+#screen-khatma { min-height: 0; overflow-x: hidden; overflow-y: auto; }
+.kh { width: min(460px, 100%); margin: 0 auto; padding: 14px 20px calc(env(safe-area-inset-bottom) + 28px); display: flex; flex-direction: column; }
+.kh p, .kh h2, .kh h3 { margin: 0; }
+.kh > *, #screen-khatma .finish-inner { flex: none; }
+
+/* Today's share */
+.kh-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
+  padding: 22px 20px 12px; text-align: center; display: flex; flex-direction: column;
+}
+.kh-label, .kh-hint { color: var(--muted); font-size: .95rem; }
+.kh-pages { font-size: 1.9rem; font-weight: 700; line-height: 1.5; }
+.kh-surah { font-family: "Amiri", serif; font-size: 1.3rem; line-height: 1.7; min-height: 1.7em; color: var(--accent); }
+.kh-card .primary-btn { margin: 14px 0 6px; }
+.kh-card .kh-chips { justify-content: center; margin: 12px 0 8px; }
+.kh-done { color: var(--accent); font-size: 1.5rem; font-weight: 700; line-height: 1.6; padding-top: 6px; }
+.kh-card .kh-hint { margin-bottom: 6px; }
+
+/* Progress and the last 7 days */
+.kh-progress { margin-top: 22px; }
+.kh-progress .progress { margin: 7px 0; height: 6px; }
+.kh-line { display: flex; justify-content: space-between; font-size: .95rem; }
+.kh-when { color: var(--muted); font-size: .9rem; min-height: 1.2em; }
+.kh-week { display: flex; justify-content: space-between; margin: 18px 0 6px; color: var(--muted); font-size: .8rem; }
+.kh-week span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.kh-week i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); }
+.kh-week .today i { border-color: var(--accent); }
+.kh-week .today { color: var(--text); }
+.kh-week .read i { background: var(--accent); border-color: var(--accent); }
+
+/* Options */
+.kh-more { align-self: center; margin-top: 12px; padding: 10px 14px; }
+.kh-menu { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.kh-row { display: block; width: 100%; padding: 13px 16px; text-align: right; }
+.kh-row:hover { background: var(--accent-soft); color: var(--accent); }
+.kh-menu > * + * { border-top: 1px solid var(--line); }
+.kh-ask { padding: 12px 16px; background: var(--bg); }
+.kh-ask div { display: flex; gap: 8px; margin-top: 10px; }
+.kh-ask .ghost-btn { padding: 9px 18px; font-weight: 700; }
+.kh-sub { font-size: .9rem; font-weight: 400; color: var(--muted); padding: 22px 2px 4px; }
+.kh-list > div { display: flex; align-items: center; justify-content: space-between; min-height: 42px; border-bottom: 1px solid var(--line); }
+.kh-list > div:last-child { border: 0; }
+.kh-list small { color: var(--muted); font-size: .9rem; }
+.kh-list .link-btn { color: var(--accent); }
+
+/* Setup form */
+.kh-title { font-size: 1.3rem; }
+.kh-note { color: var(--muted); font-size: .9rem; padding-top: 4px; }
+.kh-types { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.kh-type {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 13px 12px;
+  display: flex; flex-direction: column; gap: 4px; text-align: right; transition: border-color .2s, background .2s;
+}
+.kh-type small { color: var(--muted); font-size: .84rem; line-height: 1.5; }
+.kh-type.on { border-color: var(--accent); background: var(--accent-soft); }
+.kh-group { margin-top: 20px; }
+.kh-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.kh-chip {
+  min-width: 42px; min-height: 40px; padding: 7px 13px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--line); transition: background .2s, color .2s, border-color .2s;
+}
+.kh-group[data-for="daily"] .kh-chips { flex-wrap: nowrap; gap: 6px; } /* six numbers and "غيره" in one row */
+.kh-group[data-for="daily"] .kh-chip { flex: 1 0 auto; min-width: 34px; padding: 7px 6px; }
+.kh-chip:hover { border-color: var(--accent); }
+.kh-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.kh .field { margin-top: 10px; background: var(--surface); }
+.kh-preview { display: flex; flex-direction: column; gap: 3px; padding: 22px 0 14px; text-align: center; min-height: 80px; justify-content: center; }
+.kh-preview b { font-size: 1.1rem; }
+.kh-preview span, .kh-preview.error { color: var(--muted); font-size: .95rem; }
+.kh > .link-btn { margin-top: 6px; }
+
+/* Compact mode: 340x340 */
+body.compact .kh { padding: 6px 14px 16px; }
+body.compact .kh-card { padding: 12px 14px 6px; border-radius: 16px; }
+body.compact .kh-pages { font-size: 1.45rem; }
+body.compact .kh-surah { font-size: 1.1rem; }
+body.compact .kh-card .primary-btn { margin: 6px 0 2px; }
+body.compact .kh-done { font-size: 1.25rem; padding-top: 0; }
+body.compact .kh-progress { margin-top: 12px; }
+body.compact .kh-progress .progress { margin: 5px 0; height: 4px; }
+body.compact .kh-week { margin: 10px 0 0; font-size: .72rem; }
+body.compact .kh-more { margin-top: 4px; }
+body.compact .kh-row { padding: 10px 14px; }
+body.compact .kh-title { font-size: 1.1rem; }
+body.compact .kh-types { margin-top: 8px; gap: 8px; }
+body.compact .kh-type { padding: 9px 10px; }
+body.compact .kh-type small { font-size: .78rem; }
+body.compact .kh-group { margin-top: 12px; }
+body.compact .kh-chips { gap: 6px; }
+body.compact .kh-chip { min-width: 36px; min-height: 34px; padding: 4px 10px; }
+body.compact .kh-preview { padding: 10px 0 8px; min-height: 60px; }
+#kh-surah { font-family: "Amiri", serif; font-size: 18px; padding: 6px 14px; }

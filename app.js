@@ -598,7 +598,7 @@ function syncPrefs() {
     view: settings.view,
     mode: isCompact() ? "compact" : "normal",
   };
-  document.querySelectorAll(".seg").forEach((seg) =>
+  document.querySelectorAll(".seg[data-key]").forEach((seg) =>
     seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === value[seg.dataset.key]))
   );
   $("pref-mode").hidden = !canCompact();
@@ -736,7 +736,7 @@ function bind() {
 
   $("btn-prefs").addEventListener("click", () => openSheet("sheet-prefs"));
   $("prefs-close").addEventListener("click", () => ($("sheet-prefs").hidden = true));
-  document.querySelectorAll(".seg").forEach((seg) =>
+  document.querySelectorAll(".seg[data-key]").forEach((seg) =>
     seg.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (b) setPref(seg.dataset.key, b.dataset.v);

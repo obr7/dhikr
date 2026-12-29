@@ -37,7 +37,7 @@ init(); summary(); doneToday() -> boolean; open() (#khatma); read() (#wird, uses
 Khatma.logic = pure functions with no DOM, testable in node (module.exports when `module` exists).
 
 Khatma object:
-{ id, type: "daily" | "deadline", next, perDay, endDay, startPage, status: "active" | "paused" | "done",
+{ id, type: "daily" | "deadline", next, perDay, endDay, startPage, status: "active" | "paused" | "done" | "deleted",
   log: { "2026-12-29": pagesReadThatDay }, createdAt, updatedAt, finishedAt }
 next = next unread page (1..605; 605 = finished). Days are DhikrApp.dayKey() (the day changes at 4 AM).
 - daily (ورد يومي بدون قيود): perDay pages. A missed day changes nothing: the same pages wait. Nothing piles up.

@@ -1,0 +1,104 @@
+/* ===== Quran: page reader ===== */
+#screen-page, #screen-mushaf { min-height: 0; }
+.q-head {
+  display: flex; align-items: center; gap: 2px; width: min(640px, 100%); margin: 0 auto; padding: 0 12px;
+  color: var(--muted); font-size: .88rem;
+}
+.q-head .icon-btn { width: 32px; height: 32px; flex: none; }
+.q-head .icon-btn svg { width: 19px; height: 19px; }
+.q-where { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.q-where b { font-family: "Amiri", serif; font-weight: 400; font-size: 1.08rem; color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+.q-num { min-width: 30px; text-align: center; color: var(--text); }
+#q-mark { margin-right: 4px; }
+#q-mark.on svg { fill: currentColor; }
+
+/* touch-action: up and down scrolls, sideways is our swipe */
+.q-stage { flex: 1; min-height: 0; overflow: hidden; display: flex; touch-action: pan-y pinch-zoom; }
+.q-stage.scroll { overflow-y: auto; }
+.q-page {
+  margin: auto; padding: 7px 0; flex: none; color: var(--text);
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  text-rendering: geometricPrecision; /* exact glyph widths, not rounded to pixels */
+}
+.q-page.from-left { animation: q-left .22s var(--ease); }
+.q-page.from-right { animation: q-right .22s var(--ease); }
+@keyframes q-left { from { opacity: 0; transform: translateX(-26px); } }
+@keyframes q-right { from { opacity: 0; transform: translateX(26px); } }
+
+.q-line {
+  height: var(--row); line-height: var(--row); white-space: nowrap;
+  display: flex; justify-content: space-between;
+}
+.q-line.short { justify-content: center; }
+.q-basmala:not(:nth-child(2):nth-last-child(7)) { font-size: 1.18em; } /* a bit larger, but not on page 2 */
+.q-line i { font-style: normal; flex: none; }
+.q-line .n { color: var(--accent); } /* ayah number */
+
+/* Surah header: a light double frame with a small star at each end */
+.q-sura { padding: calc(var(--row) * .09) 0; font-family: "Amiri", serif; }
+.q-sura > div {
+  position: relative; flex: 1; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 calc(var(--row) * .28); border: 1px solid var(--accent); border-radius: calc(var(--row) * .22);
+  background: var(--accent-soft); line-height: 1;
+}
+.q-sura > div::before {
+  content: ""; position: absolute; inset: 2px; border: 1px solid var(--accent); opacity: .35;
+  border-radius: calc(var(--row) * .17); pointer-events: none;
+}
+.q-sura svg { width: calc(var(--row) * .42); height: calc(var(--row) * .42); color: var(--accent); stroke-width: 1.4; }
+.q-sura span { font-size: calc(var(--row) * .5); }
+
+.q-msg { margin: auto; padding: 24px; text-align: center; color: var(--muted); line-height: 1.8; }
+.q-msg .ghost-btn { color: var(--text); padding: 10px 20px; }
+.q-msg.wait { animation: fade .3s .4s both; } /* not seen at all when the font comes fast */
+
+/* Khatma reading: progress and the finish button */
+.q-bar { width: min(640px, 100%); margin: 0 auto; padding: 2px 0 calc(env(safe-area-inset-bottom) + 8px); }
+.q-bar-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px 0; min-height: 48px; }
+.q-step { color: var(--muted); font-size: .92rem; }
+.q-bar .ghost-btn { padding: 8px 16px; color: var(--muted); font-size: .92rem; }
+.q-bar .primary-btn { padding: 9px 30px; font-size: 1rem; }
+
+/* ===== Quran: index ===== */
+#screen-mushaf { overflow-y: auto; }
+.q-index { width: min(520px, 100%); margin: 0 auto; padding: 8px 16px calc(env(safe-area-inset-bottom) + 20px); }
+.q-index .choice { width: 100%; padding: 14px 18px; margin-bottom: 10px; }
+.q-index .choice svg { color: var(--accent); width: 30px; height: 30px; }
+.q-index .choice-title { font-size: 1.12rem; }
+.q-index .field { background: var(--surface); }
+/* Same look as .seg (app.js uses .seg only for the settings) */
+.q-tabs { display: flex; gap: 3px; padding: 3px; margin: 10px 0 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.q-tabs button { flex: 1; padding: 8px 4px; border-radius: 9px; font-size: .92rem; transition: background .2s, color .2s; }
+.q-tabs button.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.q-row {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 6px; text-align: right;
+  border-bottom: 1px solid var(--line); content-visibility: auto; contain-intrinsic-height: auto 58px;
+}
+@media (hover: hover) { .q-row:hover { background: var(--accent-soft); } }
+.q-row-num {
+  flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--line); color: var(--accent); font-size: .85rem;
+}
+.q-row-icon { flex: none; width: 34px; display: grid; place-items: center; color: var(--accent); }
+.q-row-icon svg { width: 20px; height: 20px; fill: currentColor; }
+.q-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.q-row-main b { font-family: "Amiri", serif; font-weight: 400; font-size: 1.2rem; line-height: 1.5; }
+.q-row-main small, .q-row-page { color: var(--muted); font-size: .82rem; }
+.q-mark-row { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.q-mark-row .q-row { border: 0; }
+.q-empty { text-align: center; color: var(--muted); padding: 28px 10px; margin: 0; line-height: 1.8; }
+.q-index .ghost-btn { display: block; margin: 0 auto; padding: 10px 20px; }
+.q-credit { text-align: center; color: var(--muted); font-size: .75rem; margin: 20px 0 0; }
+
+/* ===== Compact window ===== */
+body.compact .q-head { padding: 0 8px; font-size: .8rem; }
+body.compact .q-head .icon-btn { width: 28px; height: 28px; }
+body.compact .q-where b { font-size: .98rem; }
+body.compact .q-bar { padding-bottom: 6px; }
+body.compact .q-bar-row { padding: 5px 10px 0; min-height: 40px; }
+body.compact .q-index { padding: 4px 10px 12px; }
+body.compact .q-index .choice { padding: 8px 12px; margin-bottom: 8px; }
+body.compact .q-index .field { padding: 8px 12px; margin-top: 0; }
+body.compact .q-tabs { margin: 8px 0 4px; }
+body.compact .q-tabs button { padding: 5px 4px; }
+body.compact .q-row { padding: 6px 4px; }

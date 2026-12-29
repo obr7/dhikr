@@ -1,5 +1,7 @@
-# Builds the ذِكر Android app (Tauri) and puts the signed APK on the GitHub Release
+# Builds the ذِكر Android app (Tauri) and puts the signed APKs on the GitHub Release
 # "android-v<version>" (version from desktop/src-tauri/tauri.conf.json).
+# Two files: arm64 (nearly all phones) and armv7 (old 32-bit phones). The mushaf fonts (47 MB) are
+# inside the native library, so one APK for both would hold them twice.
 # Needs the secrets ANDROID_KEYSTORE (base64 of the .jks) and ANDROID_KEY_PASSWORD.
 name: Android app
 
@@ -7,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["desktop/**", "index.html", "style.css", "app.js", "sync.js", "config.js", "data/**", "fonts/**", "vendor/**", "icons/**", ".github/workflows/android.yml"]
+    paths: ["desktop/**", "index.html", "*.css", "app.js", "sync.js", "quran-store.js", "quran.js", "khatma.js", "offline.js", "config.js", "data/**", "fonts/**", "vendor/**", "icons/**", ".github/workflows/android.yml"]
 
 permissions:
   contents: write
@@ -58,8 +60,8 @@ jobs:
           echo "$ANDROID_KEYSTORE" | base64 -d > src-tauri/gen/android/app/dhikr.jks
           node scripts/android-setup.mjs
 
-      - name: Build APK
-        run: npx tauri android build --apk --target aarch64 armv7
+      - name: Build APKs
+        run: npx tauri android build --apk --split-per-abi --target aarch64 armv7
 
       - id: ver
         env:
@@ -69,14 +71,33 @@ jobs:
           v=$(node -p "require('./src-tauri/tauri.conf.json').version")
           echo "v=$v" >> "$GITHUB_OUTPUT"
           if gh release view "android-v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
-          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name "*release*.apk" | head -1)
-          echo "Found $apk"
-          cp "$apk" "Dhikr_${v}.apk"
+
+      # Tauri writes one folder per phone type: arm64/release and arm/release.
+      # Each file must exist, be signed, and hold only its own library; otherwise the job stops.
+      - name: Collect the two APKs
+        env:
+          V: ${{ steps.ver.outputs.v }}
+        run: |
+          out=src-tauri/gen/android/app/build/outputs/apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          collect() { # folder, library folder inside the APK, final name
+            apk="$out/$1/release/app-$1-release.apk"
+            test -f "$apk" || { echo "::error::Missing $apk"; find "$out" -name "*.apk"; exit 1; }
+            "$tools/apksigner" verify "$apk" || { echo "::error::$apk is not signed"; exit 1; }
+            abis=$(unzip -Z1 "$apk" 'lib/*' | cut -d/ -f2 | sort -u | tr '\n' ' ')
+            test "$abis" = "$2 " || { echo "::error::$apk holds '$abis', expected '$2'"; exit 1; }
+            "$tools/aapt2" dump badging "$apk" | head -1
+            cp "$apk" "$3"
+            ls -lh "$3"
+          }
+          collect arm64 arm64-v8a "Dhikr_${V}.apk"
+          collect arm armeabi-v7a "Dhikr_${V}_old-phones.apk"
 
       - uses: actions/upload-artifact@v4
         with:
           name: dhikr-android
           path: desktop/Dhikr_*.apk
+          if-no-files-found: error
 
       - if: github.ref == 'refs/heads/main' && steps.ver.outputs.exists != 'true'
         uses: softprops/action-gh-release@v2
@@ -84,7 +105,16 @@ jobs:
           tag_name: android-v${{ steps.ver.outputs.v }}
           target_commitish: ${{ github.sha }}
           name: ذِكر للأندرويد ${{ steps.ver.outputs.v }}
-          body: نزّل ملف الـ apk على تلفونك وافتحه عشان تثبّت تطبيق ذِكر (اسمح بالتثبيت من مصادر غير معروفة إذا طلب).
+          body: |
+            نزّل ملف واحد بس على تلفونك وافتحه (اسمح بالتثبيت من مصادر غير معروفة إذا طلب):
+
+            - **Dhikr_${{ steps.ver.outputs.v }}.apk** لكل التلفونات تقريبًا. خذ هذا.
+            - **Dhikr_${{ steps.ver.outputs.v }}_old-phones.apk** للتلفونات القديمة، بس إذا الأول ما رضي يتثبّت.
+
+            إذا التطبيق عندك من قبل، ثبّت الجديد فوقه وتقدمك بيضل زي ما هو.
           overwrite_files: true
           make_latest: false
-          files: desktop/Dhikr_*.apk
+          fail_on_unmatched_files: true
+          files: |
+            desktop/Dhikr_${{ steps.ver.outputs.v }}.apk
+            desktop/Dhikr_${{ steps.ver.outputs.v }}_old-phones.apk

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["desktop/**", "index.html", "style.css", "app.js", "sync.js", "config.js", "data/**", "fonts/**", "vendor/**", ".github/workflows/desktop.yml"]
+    paths: ["desktop/**", "index.html", "*.css", "app.js", "sync.js", "quran-store.js", "quran.js", "khatma.js", "offline.js", "config.js", "data/**", "fonts/**", "vendor/**", ".github/workflows/desktop.yml"]
     tags: ["desktop-v*"]
 
 permissions:
