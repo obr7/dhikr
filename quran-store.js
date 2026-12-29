@@ -20,7 +20,9 @@
     listeners.forEach((fn) => fn(state, source));
   }
 
-  const newer = (a, b, key) => (!a ? b : !b ? a : (b[key] || "") > (a[key] || "") ? b : a);
+  // Same time on both sides: "paused" wins, so two devices agree which khatma is active.
+  const newer = (a, b, key) =>
+    !a ? b : !b ? a : (b[key] || "") > (a[key] || "") || (b[key] === a[key] && b.status === "paused") ? b : a;
   const mergeMap = (a, b, key) => {
     const out = {};
     for (const id of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) out[id] = newer(a?.[id], b?.[id], key);
