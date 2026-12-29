@@ -711,7 +711,7 @@ function bind() {
     listTap(Number(item.dataset.i), chip ? Number(chip.dataset.s) : undefined, item);
   });
 
-  $("btn-back").addEventListener("click", () => (location.hash = backTo));
+  $("btn-back").addEventListener("click", () => { if (!Khatma.back()) location.hash = backTo; });
   $("btn-calendar").addEventListener("click", () => (location.hash = "calendar"));
   $("btn-view").addEventListener("click", toggleView);
   $("btn-to-calendar").addEventListener("click", () => (location.hash = "calendar"));

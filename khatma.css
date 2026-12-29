@@ -24,7 +24,8 @@
 .kh-when { color: var(--muted); font-size: .9rem; min-height: 1.2em; }
 .kh-week { display: flex; justify-content: space-between; margin: 18px 0 6px; color: var(--muted); font-size: .8rem; }
 .kh-week span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.kh-week i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); }
+.kh-week i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--muted); opacity: .55; }
+.kh-week .today i, .kh-week .read i { opacity: 1; }
 .kh-week .today i { border-color: var(--accent); }
 .kh-week .today { color: var(--text); }
 .kh-week .read i { background: var(--accent); border-color: var(--accent); }
@@ -69,6 +70,7 @@
 .kh-preview b { font-size: 1.1rem; }
 .kh-preview span, .kh-preview.error { color: var(--muted); font-size: .95rem; }
 .kh > .link-btn { margin-top: 6px; }
+.kh .link-btn { min-height: 40px; }
 
 /* Compact mode: 340x340 */
 body.compact .kh { padding: 6px 14px 16px; }

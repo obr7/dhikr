@@ -92,7 +92,7 @@
         <div class="progress"><div class="progress-fill" id="q-fill"></div></div>
         <div class="q-bar-row">
           <span class="q-step" id="q-step"></span>
-          <button class="ghost-btn" id="q-stop">وقفت هون</button>
+          <button class="ghost-btn" id="q-stop">قرأت لهون</button>
           <button class="primary-btn" id="q-done"></button>
         </div>
       </div>`;
@@ -142,7 +142,7 @@
     if (!range) {
       QuranStore.update((s) => { s.last = { page: n, at: new Date().toISOString() }; });
       try { history.replaceState(null, "", "#page/" + n); } catch { /* too many changes in a short time */ }
-    }
+    } else range.onPage?.(n); // the khatma remembers the place
     paintBar();
     if (data) {
       paintHead();

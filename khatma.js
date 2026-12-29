@@ -320,7 +320,7 @@ if (typeof window !== "undefined") (() => {
       return `<span class="kh-label">الختمة متوقفة</span>
         <p class="kh-pages">صفحة ${num(k.next)}</p>
         <p class="kh-surah">${surahText({ from: k.next, to: k.next })}</p>
-        <button class="primary-btn" data-act="resume" data-id="${k.id}">كمّل الختمة</button>`;
+        <button class="primary-btn" data-act="resume" data-id="${App().esc(k.id)}">كمّل الختمة</button>`;
     }
     if (p.late) {
       return `<span class="kh-label">وصل الموعد</span>
@@ -362,7 +362,7 @@ if (typeof window !== "undefined") (() => {
     const list = pausedList().filter((o) => o.id !== k.id);
     if (!list.length) return "";
     return `<h3 class="kh-sub">ختمات متوقفة</h3><div class="kh-list">${list
-      .map((o) => `<div><span>${o.type === "daily" ? "ورد يومي" : "ختمة بموعد"} · صفحة ${num(o.next)}</span><button class="link-btn" data-act="resume" data-id="${o.id}">كمّلها</button></div>`)
+      .map((o) => `<div><span>${o.type === "daily" ? "ورد يومي" : "ختمة بموعد"} · صفحة ${num(o.next)}</span><button class="link-btn" data-act="resume" data-id="${App().esc(o.id)}">كمّلها</button></div>`)
       .join("")}</div>`;
   }
 
@@ -371,7 +371,7 @@ if (typeof window !== "undefined") (() => {
     const list = doneList();
     if (!list.length) return "";
     return `<h3 class="kh-sub">ختمات خلصت</h3><div class="kh-list">${list
-      .map((k) => `<div><span>${dateText(App().dayKey(new Date(k.finishedAt)))}</span><small>${daysText(lengthOf(k))}</small></div>`)
+      .map((k) => `<div><span>${dateText(App().dayKey(new Date(k.finishedAt)))}</span><small>${k.startPage === 1 ? daysText(lengthOf(k)) : ""}</small></div>`)
       .join("")}</div>`;
   }
 
@@ -408,7 +408,7 @@ if (typeof window !== "undefined") (() => {
     const k = QuranStore.get().khatmas[finishedId];
     box.innerHTML = `<div class="finish-inner">${CHECK}
       <h2 class="finish-title">تقبّل الله</h2>
-      <p class="finish-sub">ختمت القرآن بـ${daysText(lengthOf(k))}</p>
+      <p class="finish-sub">ختمت القرآن${k.startPage === 1 ? ` بـ${daysText(lengthOf(k))}` : ""}</p>
       <div class="finish-actions">
         <button class="primary-btn" data-act="new">ابدأ ختمة جديدة</button>
         <button class="ghost-btn" data-act="app-home">الرئيسية</button>
@@ -483,6 +483,28 @@ if (typeof window !== "undefined") (() => {
     draw();
   }
 
+  // The page reached inside today's share, kept on this device only,
+  // so leaving the reader before finishing does not lose the place.
+  const PLACE_KEY = "dhikr.wird.v1";
+  function placeIn(k, range) {
+    try {
+      const p = JSON.parse(localStorage.getItem(PLACE_KEY));
+      if (p?.id === k.id && p.page > range.from && p.page <= range.to) return p.page;
+    } catch { /* nothing saved */ }
+    return range.from;
+  }
+  function savePlace(k, page) {
+    try { localStorage.setItem(PLACE_KEY, JSON.stringify({ id: k.id, page })); } catch { /* private mode: ignore */ }
+  }
+
+  // The back button while the form is open over a khatma: act like "إلغاء". Returns true if used.
+  function back() {
+    if (!onScreen() || view !== "form" || !current()) return false;
+    form = null;
+    goHome();
+    return true;
+  }
+
   // #wird
   function read() {
     const k = active();
@@ -498,7 +520,8 @@ if (typeof window !== "undefined") (() => {
       if (fresh?.status === "active") record(fresh, page);
       location.replace("#khatma");
     };
-    Quran.openRange({ from: range.from, to: range.to, page: range.from, title: "ورد اليوم", doneLabel: "تم ✓", onDone: save, onStop: save });
+    Quran.openRange({ from: range.from, to: range.to, page: placeIn(k, range), title: "ورد اليوم", doneLabel: "تم ✓",
+      onPage: (page) => savePlace(k, page), onDone: save, onStop: save });
   }
 
   function doneToday() {
@@ -570,5 +593,5 @@ if (typeof window !== "undefined") (() => {
     }).catch(() => {});
   }
 
-  window.Khatma = { init, summary, doneToday, open, read, logic: L };
+  window.Khatma = { init, summary, doneToday, open, read, back, logic: L };
 })();

@@ -42,10 +42,18 @@
     return m;
   }
 
+  // Another tab of the app saved a change: show it here too.
+  window.addEventListener?.("storage", (e) => {
+    if (e.key !== KEY) return;
+    state = merge(state, read());
+    listeners.forEach((fn) => fn(state, "remote"));
+  });
+
   window.QuranStore = {
     get: () => state,
     // Change the state: update(s => { s.last = ... }). Saves and tells the listeners.
-    update(fn) { fn(state); write("local"); },
+    // Another tab may have saved something since: take its changes first.
+    update(fn) { state = merge(state, read()); fn(state); write("local"); },
     // Called by sync.js with the account's copy. Returns the merged state.
     mergeRemote(remote) { state = merge(state, Object.assign(empty(), remote || {})); write("remote"); return state; },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }, // fn(state, "local" | "remote")

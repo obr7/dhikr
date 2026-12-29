@@ -40,7 +40,8 @@ empty=[(p+1,[i+1 for i,r in enumerate(pg) if r is None]) for p,pg in enumerate(p
 print("headers moved to previous page:",notes); print("still-empty lines:",empty)
 hd=[r["s"] for pg in pages for r in pg if r and "s" in r]; bs=sum(1 for pg in pages for r in pg if r and "b" in r)
 print("headers",hd==list(range(1,115)),"basmalas",bs)
-surahs=[{"n":c["id"],"name":c["name_arabic"],"ayahs":c["verses_count"],"page":start[c["id"]],"makki":c["revelation_place"]=="makkah"} for c in ch]
+FIX={"سبإ": "سبأ", "النبإ": "النبأ", "ابراهيم": "إبراهيم", "الانسان": "الإنسان", "الإنفطار": "الانفطار", "الإنشقاق": "الانشقاق"} # spelling of names
+surahs=[{"n":c["id"],"name":FIX.get(c["name_arabic"],c["name_arabic"]),"ayahs":c["verses_count"],"page":start[c["id"]],"makki":c["revelation_place"]=="makkah"} for c in ch]
 # independent check (quran-meta)
 meta=json.load(open("meta.json")); ids={}; i=0
 for c in ch:

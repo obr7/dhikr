@@ -85,9 +85,9 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 @keyframes screen-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* ===== Home ===== */
-.home-inner { margin: auto; width: min(420px, 100%); padding: 24px 20px 48px; text-align: center; }
+.home-inner { margin: auto; width: min(420px, 100%); padding: 12px 20px 24px; text-align: center; }
 .home-title { font-family: "Amiri", serif; font-weight: 400; font-size: 4.2rem; margin: 0; color: var(--accent); line-height: 1.4; }
-.home-sub { color: var(--muted); margin: 0 0 36px; font-size: 1.05rem; }
+.home-sub { color: var(--muted); margin: 8px 0 28px; font-size: 1.05rem; }
 .choices { display: grid; gap: 14px; }
 .choice {
   display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto;
@@ -393,3 +393,6 @@ body.compact:not(.tauri) .app {
   body:not(.compact) .icon-btn svg { width: 20px; height: 20px; }
   body:not(.compact) .brand { font-size: 1.3rem; padding: 0 2px; }
 }
+
+/* Dark mode: dark text on the bright green reads better than white */
+:root[data-theme="dark"] .primary-btn, :root[data-theme="dark"] .seg button.on, :root[data-theme="dark"] .kh-chip.on { color: #04210f; }
